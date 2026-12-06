@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemantau Suhu & Kelembapan</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Pemantau Suhu &amp; Kelembapan</h1>
+    <label class="devsel">Perangkat
+      <select id="deviceSelect" aria-label="Pilih perangkat"></select>
+    </label>
+  </div>
+  <div class="chips" aria-live="polite">
+    <span id="devChip" class="chip st-offline" title="Status perangkat berdasarkan kesegaran data"><i aria-hidden="true">○</i><b id="devChipText">Menunggu data</b></span>
+    <span id="srvChip" class="chip st-offline" title="Koneksi dashboard ke server (SSE)"><i aria-hidden="true">○</i><b id="srvChipText">Server: menyambung…</b></span>
+  </div>
+</header>
+
+<div id="banner" class="banner" role="alert" hidden></div>
+
+<main>
+  <section class="cards" aria-label="Nilai terkini">
+    <article class="card" id="cardT">
+      <h2>Suhu</h2>
+      <div class="big"><span id="valT">–</span><small>°C</small></div>
+      <p class="sub" id="rngT"></p>
+      <p class="flag" id="flagT"></p>
+    </article>
+    <article class="card" id="cardH">
+      <h2>Kelembapan</h2>
+      <div class="big"><span id="valH">–</span><small>%</small></div>
+      <p class="sub" id="rngH"></p>
+      <p class="flag" id="flagH"></p>
+    </article>
+    <article class="card" id="cardF">
+      <h2>Kesegaran data</h2>
+      <div class="big small"><span id="valAge">–</span></div>
+      <dl class="meta">
+        <dt>Waktu sensor</dt><dd id="metaTs">–</dd>
+        <dt>Sinyal WiFi</dt><dd id="metaRssi">–</dd>
+        <dt>Perintah tertunda</dt><dd id="metaCmd">0</dd>
+      </dl>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Grafik</h2>
+      <label>Rentang
+        <select id="rangeSelect">
+          <option value="120000">2 menit</option>
+          <option value="600000" selected>10 menit</option>
+          <option value="3600000">1 jam</option>
+        </select>
+      </label>
+    </div>
+    <figure><figcaption>Suhu (°C)</figcaption><canvas id="chartT" height="170" role="img" aria-label="Grafik suhu"></canvas></figure>
+    <figure><figcaption>Kelembapan (%)</figcaption><canvas id="chartH" height="170" role="img" aria-label="Grafik kelembapan"></canvas></figure>
+    <p class="legend">Garis putus-putus = ambang batas. Titik merah bercincin = di luar ambang.</p>
+  </section>
+
+  <section class="panel">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="hist">Riwayat</button>
+      <button role="tab" aria-selected="false" data-tab="log">Log kejadian</button>
+      <button role="tab" aria-selected="false" data-tab="cfg">Pengaturan</button>
+    </div>
+
+    <div id="tab-hist" class="tabpane">
+      <label class="chk"><input type="checkbox" id="onlyAlerts"> Hanya yang melewati ambang</label>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Waktu sensor</th><th>Suhu °C</th><th>Lembap %</th><th>Seq</th><th>Status</th></tr></thead>
+        <tbody id="histBody"></tbody></table></div>
+      <p class="hint" id="histInfo"></p>
+    </div>
+
+    <div id="tab-log" class="tabpane" hidden>
+      <ul id="logList" class="log"></ul>
+    </div>
+
+    <div id="tab-cfg" class="tabpane" hidden>
+      <form id="cfgForm" autocomplete="off">
+        <p class="hint">Mengubah pengaturan memerlukan token operator.</p>
+        <label class="field">Token operator <input id="adminToken" type="password" autocomplete="off"></label>
+        <fieldset><legend>Ambang peringatan</legend>
+          <label class="field">Suhu min (°C) <input name="temp_min" type="number" step="0.1" required></label>
+          <label class="field">Suhu maks (°C) <input name="temp_max" type="number" step="0.1" required></label>
+          <label class="field">Lembap min (%) <input name="hum_min" type="number" step="0.1" required></label>
+          <label class="field">Lembap maks (%) <input name="hum_max" type="number" step="0.1" required></label>
+        </fieldset>
+        <fieldset><legend>Status koneksi (detik sejak data terakhir)</legend>
+          <label class="field">Dianggap tertunda &gt; <input name="delayed_after_s" type="number" step="1" required></label>
+          <label class="field">Dianggap offline &gt; <input name="offline_after_s" type="number" step="1" required></label>
+        </fieldset>
+        <button type="submit" class="btn">Simpan pengaturan</button>
+        <p id="cfgMsg" class="msg" role="status"></p>
+      </form>
+      <form id="cmdForm">
+        <fieldset><legend>Kontrol perangkat</legend>
+          <label class="field">Interval sampling (detik)
+            <input id="cmdInterval" type="number" min="1" max="60" step="1" value="2" required></label>
+          <button type="submit" class="btn">Kirim perintah</button>
+          <p id="cmdMsg" class="msg" role="status"></p>
+        </fieldset>
+      </form>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

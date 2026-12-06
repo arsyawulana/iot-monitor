@@ -1,0 +1,7 @@
+flowchart LR
+  S["Sensor DHT22<br/>(disimulasikan)"] --> E["Edge ESP32 / simulator.py<br/>buffer store-and-forward"]
+  E -- "HTTP POST /api/readings<br/>JSON v1 + X-Device-Key" --> B["Backend Flask<br/>validasi skema + dedup"]
+  B --> D[("SQLite<br/>readings, config,<br/>events, commands")]
+  B -- "SSE /api/stream<br/>reading, status, config, event" --> U["Dashboard web<br/>UI/UX"]
+  U -- "PUT /api/config, POST commands<br/>X-Admin-Token" --> B
+  B -. "commands pada respons ingest" .-> E
