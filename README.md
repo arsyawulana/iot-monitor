@@ -3,16 +3,6 @@
 Tugas Kapita Selekta Informatika. Sensor DHT22 **disimulasikan** (`edge/simulator.py`); jalur HTTP, autentikasi,
 validasi, penyimpanan, SSE, dan UI berjalan nyata. Firmware ESP32 (`edge/esp32_dht22/`) disertakan namun belum diuji di perangkat keras.
 
-## Menjalankan
-```bash
-pip install -r requirements.txt
-cp .env.example .env        # isi DEVICE_API_KEY dan ADMIN_TOKEN dengan nilai acak
-python backend/app.py       # dashboard: http://127.0.0.1:5000
-python edge/simulator.py --demo      # terminal lain: spike suhu, putus jaringan 30 dtk, payload rusak
-python -m pytest -q tests            # 29 tes otomatis
-```
-Opsi simulator: `--outage 60:30 --spike 25:20 --invalid-rate 0.1 --duplicate-rate 0.2 --interval 2`.
-
 ## Endpoint
 | Metode & jalur | Auth | Fungsi |
 |---|---|---|
